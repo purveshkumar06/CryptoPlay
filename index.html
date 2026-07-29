@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CryptoPlay | Playfair Cipher Suite</title>
+<meta name="description" content="Premium Playfair Cipher encryption and decryption suite with animated key matrix visualization." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body data-theme="dark">
+
+  <!-- Background layers -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow--one" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow--two" aria-hidden="true"></div>
+  <div class="bg-noise" aria-hidden="true"></div>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="navbar__inner">
+      <div class="brand">
+        <span class="brand__icon">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2L4 5v6c0 5.25 3.4 9.74 8 11 4.6-1.26 8-5.75 8-11V5l-8-3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M9 12.5l2 2 4-4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand__text">Crypto<span class="brand__accent">Play</span></span>
+      </div>
+
+      <nav class="navbar__links" aria-label="Primary">
+        <a href="#cipher" class="navlink">Cipher</a>
+        <a href="#matrix" class="navlink">Key Matrix</a>
+        <a href="#about" class="navlink">About</a>
+      </nav>
+
+      <div class="navbar__actions">
+        <button id="themeToggle" class="theme-toggle" type="button" aria-label="Toggle light and dark mode" aria-pressed="false">
+          <span class="theme-toggle__track">
+            <span class="theme-toggle__thumb">
+              <svg class="icon icon--sun" viewBox="0 0 24 24" width="14" height="14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.7"/>
+                <path d="M12 2.5v2M12 19.5v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M2.5 12h2M19.5 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+              </svg>
+              <svg class="icon icon--moon" viewBox="0 0 24 24" width="14" height="14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+              </svg>
+            </span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero__badge">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        Classical Cryptography &middot; Playfair Engine
+      </div>
+      <h1 class="hero__title">
+        Encrypt &amp; Decrypt with the
+        <span class="gradient-text">Playfair Cipher</span>
+      </h1>
+      <p class="hero__subtitle">
+        A polished, production-grade playground for the classic digraph substitution cipher —
+        complete with a live animated key matrix, instant encode/decode, and export tools.
+      </p>
+      <div class="hero__stats">
+        <div class="stat-chip"><span class="stat-chip__num">5×5</span><span class="stat-chip__label">Key Matrix</span></div>
+        <div class="stat-chip"><span class="stat-chip__num">100%</span><span class="stat-chip__label">Client-Side</span></div>
+        <div class="stat-chip"><span class="stat-chip__num">0ms</span><span class="stat-chip__label">Network Calls</span></div>
+      </div>
+    </section>
+
+    <!-- Cipher Console -->
+    <section id="cipher" class="console">
+      <div class="glass-panel console__panel">
+
+        <div class="console__header">
+          <div>
+            <h2 class="section-title">Cipher Console</h2>
+            <p class="section-subtitle">Enter your key and message, then encrypt or decrypt instantly.</p>
+          </div>
+          <div class="mode-switch" role="tablist" aria-label="Cipher mode">
+            <button class="mode-switch__btn is-active" data-mode="encrypt" role="tab" aria-selected="true" type="button">Encrypt</button>
+            <button class="mode-switch__btn" data-mode="decrypt" role="tab" aria-selected="false" type="button">Decrypt</button>
+            <span class="mode-switch__glider" aria-hidden="true"></span>
+          </div>
+        </div>
+
+        <div class="console__grid">
+          <!-- Left: inputs -->
+          <div class="console__col">
+            <div class="field-label" style="display:flex;justify-content:space-between;align-items:center;">
+    <label for="keyInput">Secret Key</label>
+
+    <button
+        id="demoBtn"
+        type="button"
+        class="icon-btn"
+        title="Load Example"
+        style="width:auto;padding:6px 12px;font-size:12px;">
+        ✨ Try Demo
+    </button>
+</div>
+            <div class="input-wrap">
+              <input id="keyInput" class="text-input" type="text" placeholder="e.g. SECURITY" autocomplete="off" spellcheck="false" />
+              <span class="input-icon">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M15 7a4 4 0 10-4.9 3.9L4 17v3h3l6.1-6.1A4 4 0 0015 7z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+              </span>
+            </div>
+
+            <label class="field-label" for="messageInput">Message</label>
+            <div class="input-wrap">
+              <textarea id="messageInput" class="text-area" rows="6" placeholder="Type your plaintext or ciphertext here..." spellcheck="false"></textarea>
+            </div>
+
+            <div class="console__actions">
+              <button id="runBtn" class="btn btn--primary" type="button">
+                <span id="runBtnLabel">Encrypt Message</span>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <button id="clearBtn" class="btn btn--ghost" type="button">Clear</button>
+            </div>
+
+            <p id="errorMsg" class="error-msg" role="alert" aria-live="polite"></p>
+          </div>
+
+          <!-- Right: output -->
+          <div class="console__col">
+            <div class="output-header">
+              <label class="field-label" for="outputBox">Output</label>
+              <div class="output-actions">
+                <button id="copyBtn" class="icon-btn" type="button" title="Copy output" aria-label="Copy output">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none"><rect x="9" y="9" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M5 15V6a2 2 0 012-2h9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                </button>
+                <button id="downloadBtn" class="icon-btn" type="button" title="Download output" aria-label="Download output">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 18v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                </button>
+              </div>
+            </div>
+            <textarea id="outputBox" class="text-area text-area--output" rows="6" readonly placeholder="Your result will appear here..."></textarea>
+
+            <div class="toast" id="toast" role="status" aria-live="polite">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span id="toastText">Copied to clipboard</span>
+            </div>
+
+            <div class="digraph-preview" id="digraphPreview" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Key Matrix -->
+    <section id="matrix" class="matrix-section">
+      <div class="matrix-section__intro">
+        <h2 class="section-title">Live Key Matrix</h2>
+        <p class="section-subtitle">Generated dynamically from your key. Every letter of the alphabet finds its place (J merges with I).</p>
+      </div>
+      <div class="glass-panel matrix-panel">
+        <div id="keyMatrix" class="key-matrix" aria-label="5 by 5 Playfair key matrix"></div>
+      </div>
+    </section>
+
+    <!-- About / How it works -->
+    <section id="about" class="about">
+      <div class="about__intro">
+        <h2 class="section-title">How the Playfair Cipher Works</h2>
+        <p class="section-subtitle">A digraph substitution cipher invented in 1854, encrypting pairs of letters rather than single characters.</p>
+      </div>
+      <div class="about__grid">
+        <div class="glass-panel about-card">
+          <div class="about-card__num">01</div>
+          <h3 class="about-card__title">Build the Matrix</h3>
+          <p class="about-card__text">The key populates a 5×5 grid left-to-right, top-to-bottom, skipping duplicate letters and merging J into I. Remaining letters fill in alphabetically.</p>
+        </div>
+        <div class="glass-panel about-card">
+          <div class="about-card__num">02</div>
+          <h3 class="about-card__title">Split into Digraphs</h3>
+          <p class="about-card__text">The message is split into letter pairs. Identical adjacent letters get an inserted "X", and a trailing odd letter is padded.</p>
+        </div>
+        <div class="glass-panel about-card">
+          <div class="about-card__num">03</div>
+          <h3 class="about-card__title">Apply the Rules</h3>
+          <p class="about-card__text">Same row → shift right. Same column → shift down. Otherwise → form a rectangle and swap corners. Decryption reverses each rule.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Built for learning &amp; experimentation. All encryption runs locally in your browser — nothing is transmitted.</p>
+    <p class="footer__brand">Crypto<span class="brand__accent">Play</span> &copy; <span id="year"></span></p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
